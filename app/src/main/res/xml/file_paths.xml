@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+    <paths>
+        <!-- Direktori permanen foto koleksi tanaman di Local File Storage (context.filesDir) -->
+        <files-path
+            name="plant_images"
+            path="plant_images/" />
+
+        <!-- Direktori sementara untuk hasil tangkapan kamera sebelum disimpan/di-scan -->
+        <cache-path
+            name="camera_temp"
+            path="camera_temp/" />
+    </paths>
+</PreferenceScreen>
