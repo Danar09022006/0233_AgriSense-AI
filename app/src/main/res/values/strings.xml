@@ -65,5 +65,91 @@
     <string name="profile_logout_confirm_title">Konfirmasi Keluar</string>
     <string name="profile_logout_confirm_msg">Apakah kamu yakin ingin keluar dari sesi saat ini?</string>
 
-    
+    <!-- ==================== KOLEKSI TANAMAN & FILE STORAGE (REQ-06 s.d. REQ-10) ==================== -->
+    <string name="plants_title">Koleksi Tanamanku</string>
+    <string name="plants_search_hint">Cari nama tanaman, spesies, atau lokasi…</string>
+    <string name="plants_empty_title">Belum Ada Koleksi Tanaman</string>
+    <string name="plants_empty_desc">Tambahkan tanaman pertamamu untuk mulai mencatat perawatan dan melakukan scan penyakit AI.</string>
+    <string name="plants_search_empty">Tidak ada tanaman yang cocok dengan kata kunci pencarian.</string>
+
+    <string name="plant_add_title">Tambah Tanaman</string>
+    <string name="plant_edit_title">Edit Tanaman</string>
+    <string name="plant_detail_title">Detail Tanaman</string>
+
+    <string name="label_plant_name">Nama Tanaman</string>
+    <string name="label_species">Spesies / Jenis Ilmiah</string>
+    <string name="label_location">Lokasi Tanam</string>
+    <string name="label_plant_photo">Foto Tanaman (Penyimpanan Lokal)</string>
+    <string name="label_local_path">Lokasi Berkas Lokal</string>
+    <string name="label_no_photo">Belum ada foto dipilih</string>
+
+    <string name="btn_add_plant">Tambah Tanaman</string>
+    <string name="btn_pick_camera">Ambil dari Kamera</string>
+    <string name="btn_pick_gallery">Pilih dari Galeri</string>
+    <string name="btn_scan_this_plant">Scan Penyakit AI</string>
+    <string name="btn_view_plant_diagnoses">Riwayat Diagnosa</string>
+    <string name="btn_view_plant_schedules">Jadwal Perawatan</string>
+
+    <string name="plant_delete_title">Hapus Tanaman?</string>
+    <string name="plant_delete_msg">Data tanaman, foto lokal terkait, riwayat diagnosa, dan jadwal perawatannya akan ikut terhapus permanen.</string>
+
+    <string name="err_plant_name_required">Nama tanaman wajib diisi.</string>
+    <string name="err_species_required">Spesies tanaman wajib diisi.</string>
+    <string name="err_location_required">Lokasi tanam wajib diisi.</string>
+    <string name="err_camera_permission">Izin kamera dibutuhkan untuk memotret daun tanaman.</string>
+    <string name="err_image_save_failed">Gagal menyimpan foto ke penyimpanan lokal perangkat.</string>
+
+    <string name="msg_plant_saved">Tanaman berhasil ditambahkan.</string>
+    <string name="msg_plant_updated">Data tanaman berhasil diperbarui.</string>
+    <string name="msg_plant_deleted">Tanaman berhasil dihapus.</string>
+
+    <!-- ==================== DIAGNOSA AI & VALIDASI PAKAR (REQ-11 s.d. REQ-15) ==================== -->
+    <string name="scan_title">Scan Penyakit AI</string>
+    <string name="scan_subtitle">Potret daun yang menunjukkan gejala sakit untuk dianalisis oleh Gemini AI.</string>
+    <string name="scan_select_plant">Pilih Tanaman</string>
+    <string name="scan_select_plant_hint">Ketuk untuk memilih tanaman dari koleksimu</string>
+    <string name="scan_no_plants_warning">Kamu belum memiliki data tanaman. Tambahkan tanaman terlebih dahulu di tab Tanamanku sebelum melakukan scan.</string>
+    <string name="scan_photo_hint">Ambil foto daun dengan pencahayaan cukup jelas</string>
+    <string name="btn_start_scan">Analisis Penyakit Sekarang</string>
+    <string name="btn_open_history">Lihat Riwayat Diagnosa</string>
+    <string name="scan_loading_msg">AI sedang menganalisis citra daun… Mohon tunggu sebentar.</string>
+
+    <string name="diagnosis_history_title">Riwayat Diagnosa AI</string>
+    <string name="diagnosis_detail_title">Detail Hasil Diagnosa</string>
+    <string name="diagnosis_search_hint">Cari nama penyakit atau nama tanaman…</string>
+    <string name="diagnosis_empty_title">Belum Ada Riwayat Diagnosa</string>
+    <string name="diagnosis_empty_desc">Lakukan pemindaian daun pada menu Scan AI untuk melihat hasil deteksi di sini.</string>
+
+    <string name="filter_all">Semua</string>
+    <string name="filter_verified">Terverifikasi</string>
+    <string name="filter_unverified">Belum Diverifikasi</string>
+
+    <string name="badge_verified">Terverifikasi Pakar</string>
+    <string name="badge_pending_verify">Menunggu Validasi</string>
+
+    <string name="label_confidence">Tingkat Keyakinan AI</string>
+    <string name="label_confidence_format">%.1f%%</string>
+    <string name="label_symptoms">Gejala Terdeteksi</string>
+    <string name="label_treatment">Rekomendasi Penanganan</string>
+    <string name="label_expert_notes">Catatan Pakar Agronomi</string>
+    <string name="label_no_expert_notes">Belum ada catatan tambahan dari pakar.</string>
+    <string name="label_scan_date">Tanggal Pemindaian</string>
+    <string name="label_owner_name">Pemilik Tanaman</string>
+    <string name="label_ai_disclaimer_title">Catatan Penting (Disclaimer)</string>
+    <string name="label_ai_disclaimer_default">Hasil diagnosa AI bersifat saran awal. Periksa kembali dosis produk pertanian atau konsultasikan dengan pakar agronomi sebelum aplikasi.</string>
+
+    <string name="expert_verify_section_title">Panel Validasi Pakar (Admin)</string>
+    <string name="label_expert_notes_hint">Tulis catatan koreksi atau saran dosis agronomi…</string>
+    <string name="label_verify_checkbox">Tandai sebagai Terverifikasi Pakar</string>
+    <string name="btn_save_verification">Simpan Validasi Pakar</string>
+
+    <string name="diagnosis_delete_title">Hapus Riwayat Diagnosa?</string>
+    <string name="diagnosis_delete_msg">Entri riwayat diagnosa ini akan dihapus secara permanen dari server.</string>
+
+    <string name="msg_diagnosis_verified">Status validasi pakar berhasil diperbarui.</string>
+    <string name="msg_diagnosis_deleted">Riwayat diagnosa berhasil dihapus.</string>
+    <string name="err_select_plant_first">Silakan pilih tanaman terlebih dahulu.</string>
+    <string name="err_select_image_first">Silakan ambil atau pilih foto daun terlebih dahulu.</string>
+
+  
 </resources>
