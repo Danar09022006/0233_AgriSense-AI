@@ -30,3 +30,22 @@ val AgriOnError = Color(0xFFFFFFFF)
 val AgriErrorContainer = Color(0xFFFFDAD6)
 val AgriOnErrorContainer = Color(0xFF410002)
 
+// Dark Theme
+val AgriGreenPrimaryDark = Color(0xFF81C784)
+val AgriGreenOnPrimaryDark = Color(0xFF06380B)
+val AgriGreenPrimaryContainerDark = Color(0xFF1B5E20)
+val AgriGreenOnPrimaryContainerDark = Color(0xFFC8E6C9)
+
+val AgriBackgroundDark = Color(0xFF101611)
+val AgriSurfaceDark = Color(0xFF172018)
+val AgriSurfaceVariantDark = Color(0xFF253226)
+val AgriOnSurfaceDark = Color(0xFFE4EDE4)
+val AgriOnSurfaceVariantDark = Color(0xFFB4C4B5)
+
+// Warna Semantik Status (Verifikasi Pakar, Confidence, Peran)
+val StatusVerifiedBg = Color(0xFFE8F5E9)
+val StatusVerifiedText = Color(0xFF1B5E20)
+val StatusPendingBg = Color(0xFFFFF3E0)
+val StatusPendingText = Color(0xFFE65100)
+val BadgeAdminBg = Color(0xFFEDE7F6)
+val BadgeAdminText = Color(0xFF4527A0)
