@@ -24,5 +24,46 @@
     <string name="cd_toggle_password">Tampilkan atau sembunyikan kata sandi</string>
     <string name="cd_plant_photo">Foto tanaman</string>
 
+    <!-- ==================== BOTTOM NAVIGATION ==================== -->
+    <string name="nav_plants">Tanamanku</string>
+    <string name="nav_scan">Scan AI</string>
+    <string name="nav_schedules">Jadwal</string>
+    <string name="nav_catalog">Ensiklopedia</string>
+    <string name="nav_profile">Profil</string>
 
+    <!-- ==================== AUTENTIKASI & PROFIL (REQ-01 s.d. REQ-05) ==================== -->
+    <string name="login_title">Selamat Datang Kembali</string>
+    <string name="login_subtitle">Masuk untuk memantau kesehatan tanaman dan jadwal perawatanmu.</string>
+    <string name="register_title">Buat Akun Baru</string>
+    <string name="register_subtitle">Daftar sekarang untuk mulai mendiagnosa tanaman dengan AgriSense AI.</string>
+
+    <string name="label_full_name">Nama Lengkap</string>
+    <string name="label_email">Email</string>
+    <string name="label_password">Kata Sandi</string>
+    <string name="label_confirm_password">Konfirmasi Kata Sandi</string>
+
+    <string name="btn_login">Masuk</string>
+    <string name="btn_register">Daftar</string>
+    <string name="btn_logout">Keluar dari Akun</string>
+
+    <string name="prompt_no_account">Belum punya akun?</string>
+    <string name="prompt_have_account">Sudah punya akun?</string>
+    <string name="action_go_register">Daftar di sini</string>
+    <string name="action_go_login">Masuk di sini</string>
+
+    <string name="err_name_required">Nama lengkap wajib diisi.</string>
+    <string name="err_email_invalid">Format email tidak valid.</string>
+    <string name="err_password_min">Kata sandi minimal 6 karakter.</string>
+    <string name="err_password_mismatch">Konfirmasi kata sandi tidak cocok.</string>
+    <string name="msg_register_success">Registrasi berhasil! Silakan masuk menggunakan akun barumu.</string>
+
+    <string name="profile_title">Profil &amp; Akun</string>
+    <string name="profile_role_admin">Pakar Agronomi (Admin)</string>
+    <string name="profile_role_user">Petani / Pecinta Tanaman</string>
+    <string name="profile_access_info_admin">Kamu memiliki hak akses penuh untuk memvalidasi diagnosa AI pengguna dan mengelola Katalog Ensiklopedia Penyakit.</string>
+    <string name="profile_access_info_user">Kamu dapat mengelola koleksi tanaman pribadi, melakukan scan penyakit AI, mengatur jadwal perawatan, dan membaca Ensiklopedia Penyakit.</string>
+    <string name="profile_logout_confirm_title">Konfirmasi Keluar</string>
+    <string name="profile_logout_confirm_msg">Apakah kamu yakin ingin keluar dari sesi saat ini?</string>
+
+    
 </resources>
