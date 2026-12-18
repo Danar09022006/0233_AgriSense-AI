@@ -14,5 +14,21 @@
     <dimen name="radius_lg">16dp</dimen>
     <dimen name="radius_xl">24dp</dimen>
 
+    <!-- ==================== ELEVATION & BORDER ==================== -->
+    <dimen name="elevation_card">2dp</dimen>
+    <dimen name="border_thin">1dp</dimen>
 
+    <!-- ==================== UKURAN KOMPONEN ==================== -->
+    <dimen name="button_height">52dp</dimen>
+    <dimen name="icon_sm">18dp</dimen>
+    <dimen name="icon_md">24dp</dimen>
+    <dimen name="icon_lg">48dp</dimen>
+    <dimen name="icon_hero">72dp</dimen>
+
+    <!-- ==================== GAMBAR & KARTU ==================== -->
+    <dimen name="plant_thumb_size">76dp</dimen>
+    <dimen name="plant_detail_image_height">220dp</dimen>
+    <dimen name="scan_preview_height">240dp</dimen>
+    <dimen name="progress_bar_height">10dp</dimen>
+    <dimen name="bottom_list_padding">88dp</dimen>
 </resources>
