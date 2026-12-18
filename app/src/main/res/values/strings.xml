@@ -151,5 +151,64 @@
     <string name="err_select_plant_first">Silakan pilih tanaman terlebih dahulu.</string>
     <string name="err_select_image_first">Silakan ambil atau pilih foto daun terlebih dahulu.</string>
 
-  
+    <!-- ==================== JADWAL PERAWATAN PRESISI (REQ-16 s.d. REQ-20) ==================== -->
+    <string name="schedules_title">Jadwal Perawatan</string>
+    <string name="schedules_search_hint">Cari jenis perawatan, tanaman, atau catatan…</string>
+    <string name="schedules_empty_title">Belum Ada Jadwal Perawatan</string>
+    <string name="schedules_empty_desc">Buat jadwal penyiraman, pemupukan, atau pengobatan agar tanamanmu terawat presisi.</string>
+
+    <string name="schedule_add_title">Tambah Jadwal Perawatan</string>
+    <string name="schedule_edit_title">Edit Jadwal Perawatan</string>
+    <string name="btn_add_schedule">Tambah Jadwal</string>
+
+    <string name="section_upcoming">Mendatang</string>
+    <string name="section_completed">Selesai</string>
+
+    <string name="action_watering">Penyiraman</string>
+    <string name="action_fertilizing">Pemupukan</string>
+    <string name="action_treatment">Pengobatan</string>
+    <string name="action_pruning">Pemangkasan</string>
+
+    <string name="label_action_type">Jenis Tindakan</string>
+    <string name="label_schedule_date">Tanggal Jadwal</string>
+    <string name="label_schedule_notes">Catatan / Dosis (Opsional)</string>
+    <string name="btn_pick_date">Pilih Tanggal</string>
+
+    <string name="schedule_delete_title">Hapus Jadwal Perawatan?</string>
+    <string name="schedule_delete_msg">Jadwal perawatan ini akan dihapus permanen.</string>
+
+    <string name="err_date_required">Tanggal jadwal wajib dipilih.</string>
+    <string name="msg_schedule_saved">Jadwal perawatan berhasil ditambahkan.</string>
+    <string name="msg_schedule_updated">Jadwal perawatan berhasil diperbarui.</string>
+    <string name="msg_schedule_deleted">Jadwal perawatan berhasil dihapus.</string>
+
+    <!-- ==================== KATALOG ENSIKLOPEDIA PENYAKIT (REQ-21 s.d. REQ-25) ==================== -->
+    <string name="catalog_title">Ensiklopedia Penyakit</string>
+    <string name="catalog_search_hint">Cari nama penyakit, tanaman inang, atau gejala…</string>
+    <string name="catalog_empty_title">Katalog Belum Tersedia</string>
+    <string name="catalog_empty_desc">Belum ada data referensi penyakit yang sesuai dengan pencarianmu.</string>
+
+    <string name="catalog_add_title">Tambah Referensi Penyakit</string>
+    <string name="catalog_edit_title">Edit Referensi Penyakit</string>
+    <string name="catalog_detail_title">Detail Penyakit</string>
+    <string name="btn_add_catalog">Tambah Referensi</string>
+
+    <string name="label_disease_name">Nama Penyakit / Hama</string>
+    <string name="label_host_plant">Tanaman Inang Rentan</string>
+    <string name="label_disease_symptoms">Gejala Visual Khas</string>
+    <string name="label_treatment_guide">Panduan Penanganan &amp; Pengendalian</string>
+    <string name="label_updated_by">Diperbarui oleh</string>
+    <string name="badge_admin_mode">Mode Pakar (Admin)</string>
+
+    <string name="catalog_delete_title">Hapus Referensi Katalog?</string>
+    <string name="catalog_delete_msg">Referensi penyakit ini akan dihapus dari katalog untuk seluruh pengguna.</string>
+
+    <string name="err_disease_name_required">Nama penyakit wajib diisi.</string>
+    <string name="err_host_plant_required">Tanaman inang wajib diisi.</string>
+    <string name="err_symptoms_required">Deskripsi gejala wajib diisi.</string>
+    <string name="err_treatment_guide_required">Panduan penanganan wajib diisi.</string>
+
+    <string name="msg_catalog_saved">Referensi penyakit berhasil ditambahkan.</string>
+    <string name="msg_catalog_updated">Referensi penyakit berhasil diperbarui.</string>
+    <string name="msg_catalog_deleted">Referensi penyakit berhasil dihapus.</string>
 </resources>
