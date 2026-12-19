@@ -88,5 +88,52 @@ class LocalImageManager(private val context: Context) {
         }
     }
 
+    private fun decodeSampledBitmap(uri: Uri, maxDimension: Int): Bitmap? {
+        val boundsOptions = BitmapFactory.Options().apply {
+            inJustDecodeBounds = true
+        }
+        context.contentResolver.openInputStream(uri)?.use { stream ->
+            BitmapFactory.decodeStream(stream, null, boundsOptions)
+        }
 
+        val srcWidth = boundsOptions.outWidth
+        val srcHeight = boundsOptions.outHeight
+        if (srcWidth <= 0 || srcHeight <= 0) return null
+
+        var sampleSize = 1
+        while (srcWidth / (sampleSize * 2) >= maxDimension || srcHeight / (sampleSize * 2) >= maxDimension) {
+            sampleSize *= 2
+        }
+
+        val decodeOptions = BitmapFactory.Options().apply {
+            inSampleSize = sampleSize
+        }
+        val decoded = context.contentResolver.openInputStream(uri)?.use { stream ->
+            BitmapFactory.decodeStream(stream, null, decodeOptions)
+        } ?: return null
+
+        val largestSide = maxOf(decoded.width, decoded.height)
+        if (largestSide <= maxDimension) {
+            return decoded
+        }
+
+        val scale = maxDimension.toFloat() / largestSide.toFloat()
+        val targetWidth = (decoded.width * scale).toInt().coerceAtLeast(1)
+        val targetHeight = (decoded.height * scale).toInt().coerceAtLeast(1)
+        val scaled = Bitmap.createScaledBitmap(decoded, targetWidth, targetHeight, true)
+        if (scaled != decoded) {
+            decoded.recycle()
+        }
+        return scaled
+    }
+
+    companion object {
+        private const val DIR_PLANT_IMAGES = "plant_images"
+        private const val DIR_CAMERA_TEMP = "camera_temp"
+        private const val MAX_STORED_DIMENSION = 1280
+        private const val MAX_AI_DIMENSION = 1024
+        private const val JPEG_QUALITY_STORAGE = 85
+        private const val JPEG_QUALITY_AI = 80
+        private const val MIME_TYPE_JPEG = "image/jpeg"
+    }
 }
