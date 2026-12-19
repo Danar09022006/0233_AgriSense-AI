@@ -24,5 +24,37 @@ object RetrofitClient {
         }
     }
 
+    fun createRetrofit(sessionManager: SessionManager): Retrofit {
+        val loggingInterceptor = createLoggingInterceptor()
 
+        // Client terpisah tanpa Authenticator khusus untuk endpoint /auth/refresh
+        val refreshClient = OkHttpClient.Builder()
+            .addInterceptor(loggingInterceptor)
+            .connectTimeout(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .readTimeout(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .build()
+
+        val refreshRetrofit = Retrofit.Builder()
+            .baseUrl(BuildConfig.BASE_URL)
+            .client(refreshClient)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+
+        val tokenRefreshApi = refreshRetrofit.create(TokenRefreshApi::class.java)
+
+        val mainClient = OkHttpClient.Builder()
+            .addInterceptor(AuthInterceptor(sessionManager))
+            .addInterceptor(loggingInterceptor)
+            .authenticator(TokenAuthenticator(sessionManager, tokenRefreshApi))
+            .connectTimeout(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .readTimeout(READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .writeTimeout(WRITE_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .build()
+
+        return Retrofit.Builder()
+            .baseUrl(BuildConfig.BASE_URL)
+            .client(mainClient)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+    }
 }
