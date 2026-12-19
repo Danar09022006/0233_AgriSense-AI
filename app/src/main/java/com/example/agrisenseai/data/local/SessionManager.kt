@@ -88,5 +88,13 @@ class SessionManager(context: Context) {
         _sessionExpiredEvent.tryEmit(Unit)
     }
 
-
+    companion object {
+        private const val PREFS_NAME = "agrisense_session_prefs"
+        private const val KEY_ACCESS_TOKEN = "access_token"
+        private const val KEY_REFRESH_TOKEN = "refresh_token"
+        private const val KEY_USER_ID = "user_id"
+        private const val KEY_USER_NAME = "user_name"
+        private const val KEY_USER_EMAIL = "user_email"
+        private const val KEY_USER_ROLE = "user_role"
+    }
 }
