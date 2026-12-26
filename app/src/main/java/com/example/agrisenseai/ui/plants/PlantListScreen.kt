@@ -1,16 +1,27 @@
 package com.example.agrisenseai.ui.plants
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Eco
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -26,15 +37,23 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import coil.compose.AsyncImage
 import com.example.agrisenseai.R
+import com.example.agrisenseai.data.remote.dto.PlantDto
 import com.example.agrisenseai.ui.components.AgriSearchBar
 import com.example.agrisenseai.ui.components.EmptyStateView
 import com.example.agrisenseai.ui.components.ErrorStateView
 import com.example.agrisenseai.ui.components.LoadingView
+import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -152,3 +171,85 @@ fun PlantListScreen(
     }
 }
 
+@Composable
+private fun PlantCardItem(
+    plant: PlantDto,
+    onClick: () -> Unit
+) {
+    val imageModel = remember(plant.localImagePath) {
+        plant.localImagePath
+            ?.takeIf { it.isNotBlank() }
+            ?.let { File(it) }
+            ?.takeIf { it.exists() }
+            ?: R.drawable.img_plant_placeholder
+    }
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(dimensionResource(R.dimen.radius_lg)),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = dimensionResource(R.dimen.elevation_card)
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(dimensionResource(R.dimen.spacing_sm)),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            AsyncImage(
+                model = imageModel,
+                contentDescription = stringResource(R.string.cd_plant_photo),
+                contentScale = ContentScale.Crop,
+                placeholder = painterResource(R.drawable.img_plant_placeholder),
+                error = painterResource(R.drawable.img_plant_placeholder),
+                modifier = Modifier
+                    .size(dimensionResource(R.dimen.plant_thumb_size))
+                    .clip(RoundedCornerShape(dimensionResource(R.dimen.radius_md)))
+            )
+
+            Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_sm)))
+
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = plant.plantName,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_xxs)))
+
+                Text(
+                    text = plant.species,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_xxs)))
+
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.LocationOn,
+                        contentDescription = null,
+                        modifier = Modifier.size(dimensionResource(R.dimen.icon_sm)),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_xxs)))
+                    Text(
+                        text = plant.location,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+        }
+    }
+}
