@@ -54,4 +54,140 @@ fun ImagePickerSection(
     onImageSelected: (Uri) -> Unit,
     onCameraPermissionDenied: () -> Unit,
     modifier: Modifier = Modifier
-) {}
+) {
+    val context = LocalContext.current
+    var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
+
+    val takePictureLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicture()
+    ) { success ->
+        if (success) {
+            pendingCameraUri?.let { onImageSelected(it) }
+        }
+    }
+
+    val cameraPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            val uri = localImageManager.createTempCameraUri()
+            pendingCameraUri = uri
+            takePictureLauncher.launch(uri)
+        } else {
+            onCameraPermissionDenied()
+        }
+    }
+
+    val pickGalleryLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        uri?.let { onImageSelected(it) }
+    }
+
+    val existingFile = remember(existingLocalPath) {
+        existingLocalPath?.takeIf { it.isNotBlank() }?.let { File(it) }?.takeIf { it.exists() }
+    }
+    val previewModel: Any? = selectedUri ?: existingFile
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_sm))
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(dimensionResource(R.dimen.scan_preview_height)),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.radius_lg)),
+            color = MaterialTheme.colorScheme.surfaceVariant,
+            border = BorderStroke(
+                width = dimensionResource(R.dimen.border_thin),
+                color = MaterialTheme.colorScheme.outline
+            )
+        ) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                if (previewModel != null) {
+                    AsyncImage(
+                        model = previewModel,
+                        contentDescription = stringResource(R.string.cd_plant_photo),
+                        contentScale = ContentScale.Crop,
+                        placeholder = painterResource(R.drawable.img_plant_placeholder),
+                        error = painterResource(R.drawable.img_plant_placeholder),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(RoundedCornerShape(dimensionResource(R.dimen.radius_lg)))
+                    )
+                } else {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        AsyncImage(
+                            model = R.drawable.img_plant_placeholder,
+                            contentDescription = stringResource(R.string.cd_plant_photo),
+                            modifier = Modifier.size(dimensionResource(R.dimen.icon_hero))
+                        )
+                        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_xs)))
+                        Text(
+                            text = hintText,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_sm))
+        ) {
+            OutlinedButton(
+                onClick = {
+                    val hasPermission = ContextCompat.checkSelfPermission(
+                        context,
+                        Manifest.permission.CAMERA
+                    ) == PackageManager.PERMISSION_GRANTED
+
+                    if (hasPermission) {
+                        val uri = localImageManager.createTempCameraUri()
+                        pendingCameraUri = uri
+                        takePictureLauncher.launch(uri)
+                    } else {
+                        cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+                    }
+                },
+                shape = RoundedCornerShape(dimensionResource(R.dimen.radius_md)),
+                modifier = Modifier.weight(1f)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.CameraAlt,
+                    contentDescription = null,
+                    modifier = Modifier.size(dimensionResource(R.dimen.icon_sm))
+                )
+                Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_xs)))
+                Text(text = stringResource(R.string.btn_pick_camera), maxLines = 1)
+            }
+
+            OutlinedButton(
+                onClick = {
+                    pickGalleryLauncher.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                    )
+                },
+                shape = RoundedCornerShape(dimensionResource(R.dimen.radius_md)),
+                modifier = Modifier.weight(1f)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.PhotoLibrary,
+                    contentDescription = null,
+                    modifier = Modifier.size(dimensionResource(R.dimen.icon_sm))
+                )
+                Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_xs)))
+                Text(text = stringResource(R.string.btn_pick_gallery), maxLines = 1)
+            }
+        }
+    }
+}
