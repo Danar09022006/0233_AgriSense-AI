@@ -8,7 +8,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.CenterFocusStrong
-import androidx.compose.material.icons.filled.Eco
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -24,7 +23,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
@@ -41,6 +39,10 @@ import com.example.agrisenseai.ui.auth.RegisterScreen
 import com.example.agrisenseai.ui.auth.SplashScreen
 import com.example.agrisenseai.ui.components.AgriBottomBar
 import com.example.agrisenseai.ui.components.EmptyStateView
+import com.example.agrisenseai.ui.plants.PlantDetailScreen
+import com.example.agrisenseai.ui.plants.PlantFormScreen
+import com.example.agrisenseai.ui.plants.PlantListScreen
+import com.example.agrisenseai.ui.plants.PlantViewModel
 import com.example.agrisenseai.ui.profile.ProfileScreen
 
 @Composable
@@ -48,10 +50,11 @@ fun AgriSenseNavHost(
     appContainer: AppContainer
 ) {
     val navController = rememberNavController()
-    val context = LocalContext.current
-    val authViewModel: AuthViewModel = viewModel(factory = appContainer.viewModelFactory)
 
-    var loginBannerMessage by remember { mutableStateOf<String?>(null) }
+    val authViewModel: AuthViewModel = viewModel(factory = appContainer.viewModelFactory)
+    val plantViewModel: PlantViewModel = viewModel(factory = appContainer.viewModelFactory)
+
+    var loginBannerMessageRes by remember { mutableStateOf<Int?>(null) }
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
@@ -65,7 +68,7 @@ fun AgriSenseNavHost(
     // Tangani secara global jika Refresh Token habis / dicabut oleh server (REQ-03)
     LaunchedEffect(Unit) {
         appContainer.sessionManager.sessionExpiredEvent.collect {
-            loginBannerMessage = context.getString(R.string.error_session_expired)
+            loginBannerMessageRes = R.string.error_session_expired
             navController.navigate(Screen.Login.route) {
                 popUpTo(0) { inclusive = true }
                 launchSingleTop = true
@@ -115,15 +118,16 @@ fun AgriSenseNavHost(
             }
 
             composable(Screen.Login.route) {
-                val messageToShow = loginBannerMessage
-                LaunchedEffect(messageToShow) {
-                    if (messageToShow != null) {
-                        loginBannerMessage = null
+                val messageRes = loginBannerMessageRes
+                val resolvedMessage = messageRes?.let { stringResource(it) }
+                LaunchedEffect(messageRes) {
+                    if (messageRes != null) {
+                        loginBannerMessageRes = null
                     }
                 }
                 LoginScreen(
                     viewModel = authViewModel,
-                    initialMessage = messageToShow,
+                    initialMessage = resolvedMessage,
                     onLoginSuccess = {
                         navController.navigate(Screen.Plants.route) {
                             popUpTo(0) { inclusive = true }
@@ -140,7 +144,7 @@ fun AgriSenseNavHost(
                 RegisterScreen(
                     viewModel = authViewModel,
                     onRegisterSuccess = {
-                        loginBannerMessage = context.getString(R.string.msg_register_success)
+                        loginBannerMessageRes = R.string.msg_register_success
                         navController.popBackStack()
                     },
                     onNavigateToLogin = {
@@ -149,12 +153,64 @@ fun AgriSenseNavHost(
                 )
             }
 
-            // Tab 1: Koleksi Tanaman (akan diganti PlantListScreen di Tahap 5)
+            // Tab 1: Koleksi Tanaman (CRUDS 1 + File Storage Lokal)
             composable(Screen.Plants.route) {
-                TabPlaceholderScreen(
-                    titleRes = R.string.plants_title,
-                    icon = Icons.Default.Eco,
-                    onOpenProfile = { navController.navigate(Screen.Profile.route) }
+                PlantListScreen(
+                    viewModel = plantViewModel,
+                    onPlantClick = { plantId ->
+                        navController.navigate(Screen.PlantDetail.createRoute(plantId))
+                    },
+                    onAddPlantClick = {
+                        navController.navigate(Screen.PlantForm.createRoute())
+                    },
+                    onOpenProfile = {
+                        navController.navigate(Screen.Profile.route)
+                    }
+                )
+            }
+
+            composable(
+                route = Screen.PlantDetail.route,
+                arguments = listOf(
+                    navArgument(Screen.PlantDetail.ARG_PLANT_ID) { type = NavType.StringType }
+                )
+            ) { backStackEntry ->
+                val plantId = backStackEntry.arguments?.getString(Screen.PlantDetail.ARG_PLANT_ID).orEmpty()
+                PlantDetailScreen(
+                    plantId = plantId,
+                    viewModel = plantViewModel,
+                    onNavigateBack = { navController.popBackStack() },
+                    onEditPlant = { id ->
+                        navController.navigate(Screen.PlantForm.createRoute(id))
+                    },
+                    onScanThisPlant = { id ->
+                        navController.navigate(Screen.ScanAi.createRoute(id))
+                    },
+                    onViewPlantDiagnoses = { id ->
+                        navController.navigate(Screen.DiagnosisHistory.createRoute(id))
+                    },
+                    onViewPlantSchedules = { id ->
+                        navController.navigate(Screen.Schedules.createRoute(id))
+                    }
+                )
+            }
+
+            composable(
+                route = Screen.PlantForm.route,
+                arguments = listOf(
+                    navArgument(Screen.PlantForm.ARG_PLANT_ID) {
+                        type = NavType.StringType
+                        nullable = true
+                        defaultValue = null
+                    }
+                )
+            ) { backStackEntry ->
+                val plantId = backStackEntry.arguments?.getString(Screen.PlantForm.ARG_PLANT_ID)
+                PlantFormScreen(
+                    plantId = plantId,
+                    viewModel = plantViewModel,
+                    localImageManager = appContainer.localImageManager,
+                    onNavigateBack = { navController.popBackStack() }
                 )
             }
 
@@ -171,6 +227,24 @@ fun AgriSenseNavHost(
             ) {
                 TabPlaceholderScreen(
                     titleRes = R.string.scan_title,
+                    icon = Icons.Default.CenterFocusStrong,
+                    onOpenProfile = { navController.navigate(Screen.Profile.route) }
+                )
+            }
+
+            // Rute Riwayat Diagnosa (sementara placeholder hingga Tahap 6)
+            composable(
+                route = Screen.DiagnosisHistory.route,
+                arguments = listOf(
+                    navArgument(Screen.DiagnosisHistory.ARG_PLANT_ID) {
+                        type = NavType.StringType
+                        nullable = true
+                        defaultValue = null
+                    }
+                )
+            ) {
+                TabPlaceholderScreen(
+                    titleRes = R.string.diagnosis_history_title,
                     icon = Icons.Default.CenterFocusStrong,
                     onOpenProfile = { navController.navigate(Screen.Profile.route) }
                 )
