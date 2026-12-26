@@ -7,8 +7,11 @@ import com.example.agrisenseai.data.local.LocalImageManager
 import com.example.agrisenseai.data.local.SessionManager
 import com.example.agrisenseai.data.remote.RetrofitClient
 import com.example.agrisenseai.data.remote.api.AuthApiService
+import com.example.agrisenseai.data.remote.api.PlantApiService
 import com.example.agrisenseai.data.repository.AuthRepository
+import com.example.agrisenseai.data.repository.PlantRepository
 import com.example.agrisenseai.ui.auth.AuthViewModel
+import com.example.agrisenseai.ui.plants.PlantViewModel
 import retrofit2.Retrofit
 
 class AppContainer(private val appContext: Context) {
@@ -29,11 +32,23 @@ class AppContainer(private val appContext: Context) {
         retrofit.create(AuthApiService::class.java)
     }
 
+    private val plantApiService: PlantApiService by lazy {
+        retrofit.create(PlantApiService::class.java)
+    }
+
     val authRepository: AuthRepository by lazy {
         AuthRepository(
             context = appContext,
             authApiService = authApiService,
             sessionManager = sessionManager
+        )
+    }
+
+    val plantRepository: PlantRepository by lazy {
+        PlantRepository(
+            context = appContext,
+            plantApiService = plantApiService,
+            localImageManager = localImageManager
         )
     }
 
@@ -44,6 +59,9 @@ class AppContainer(private val appContext: Context) {
                 return when {
                     modelClass.isAssignableFrom(AuthViewModel::class.java) -> {
                         AuthViewModel(authRepository) as T
+                    }
+                    modelClass.isAssignableFrom(PlantViewModel::class.java) -> {
+                        PlantViewModel(plantRepository) as T
                     }
                     else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
                 }
