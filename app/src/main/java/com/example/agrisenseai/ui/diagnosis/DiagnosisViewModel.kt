@@ -20,7 +20,9 @@ class DiagnosisViewModel(
     private val sessionManager: SessionManager
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(DiagnosisUiState())
+    private val _uiState = MutableStateFlow(
+        DiagnosisUiState(isAdmin = sessionManager.isAdmin())
+    )
     val uiState: StateFlow<DiagnosisUiState> = _uiState.asStateFlow()
 
     private var searchJob: Job? = null
@@ -36,7 +38,8 @@ class DiagnosisViewModel(
             it.copy(
                 activePlantIdFilter = plantId,
                 searchQuery = query,
-                verifyFilter = filter
+                verifyFilter = filter,
+                isAdmin = sessionManager.isAdmin()
             )
         }
         viewModelScope.launch {
@@ -88,11 +91,18 @@ class DiagnosisViewModel(
     }
 
     fun selectDiagnosisById(diagnosisId: String) {
+        val currentIsAdmin = sessionManager.isAdmin()
         val found = _uiState.value.diagnoses.firstOrNull { it.id == diagnosisId }
             ?: _uiState.value.selectedDiagnosis?.takeIf { it.id == diagnosisId }
 
         if (found != null) {
-            _uiState.update { it.copy(selectedDiagnosis = found, errorMessage = null) }
+            _uiState.update {
+                it.copy(
+                    isAdmin = currentIsAdmin,
+                    selectedDiagnosis = found,
+                    errorMessage = null
+                )
+            }
             return
         }
 
@@ -244,6 +254,15 @@ class DiagnosisViewModel(
                 errorMessage = null
             )
         }
+    }
+
+    fun consumeDeletedEvent() {
+        _uiState.update { it.copy(isDiagnosisDeleted = false) }
+    }
+
+    fun resetState() {
+        searchJob?.cancel()
+        _uiState.value = DiagnosisUiState(isAdmin = sessionManager.isAdmin())
     }
 
     companion object {
