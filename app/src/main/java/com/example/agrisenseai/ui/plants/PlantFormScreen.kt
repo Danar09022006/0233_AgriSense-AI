@@ -57,7 +57,7 @@ fun PlantFormScreen(
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
-    val context = LocalContext.current
+    val cameraPermissionError = stringResource(R.string.err_camera_permission)
 
     val isEditMode = !plantId.isNullOrBlank()
 
@@ -98,6 +98,7 @@ fun PlantFormScreen(
 
     LaunchedEffect(uiState.isFormSaved) {
         if (uiState.isFormSaved) {
+            viewModel.consumeFormSaved()
             onNavigateBack()
         }
     }
@@ -146,9 +147,7 @@ fun PlantFormScreen(
                 onImageSelected = { uri -> selectedImageUri = uri },
                 onCameraPermissionDenied = {
                     coroutineScope.launch {
-                        snackbarHostState.showSnackbar(
-                            context.getString(R.string.err_camera_permission)
-                        )
+                        snackbarHostState.showSnackbar(cameraPermissionError)
                     }
                 }
             )

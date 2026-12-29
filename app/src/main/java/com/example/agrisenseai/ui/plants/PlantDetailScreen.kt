@@ -70,6 +70,7 @@ fun PlantDetailScreen(
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     var showDeleteDialog by remember { mutableStateOf(false) }
+    val successMessage = uiState.successMessageRes?.let { stringResource(it) }
 
     LaunchedEffect(plantId) {
         viewModel.loadPlantDetail(plantId)
@@ -77,6 +78,20 @@ fun PlantDetailScreen(
 
     LaunchedEffect(uiState.isPlantDeleted) {
         if (uiState.isPlantDeleted) {
+            onNavigateBack()
+        }
+    }
+
+    LaunchedEffect(successMessage) {
+        if (successMessage != null) {
+            snackbarHostState.showSnackbar(successMessage)
+            viewModel.consumeEvents()
+        }
+    }
+
+    LaunchedEffect(uiState.isPlantDeleted) {
+        if (uiState.isPlantDeleted) {
+            viewModel.consumeDeletedEvent()
             onNavigateBack()
         }
     }

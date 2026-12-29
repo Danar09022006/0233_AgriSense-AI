@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Eco
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -52,6 +53,7 @@ import com.example.agrisenseai.data.remote.dto.PlantDto
 import com.example.agrisenseai.ui.components.AgriSearchBar
 import com.example.agrisenseai.ui.components.EmptyStateView
 import com.example.agrisenseai.ui.components.ErrorStateView
+import com.example.agrisenseai.ui.components.InlineLoadingBar
 import com.example.agrisenseai.ui.components.LoadingView
 import java.io.File
 
@@ -65,15 +67,15 @@ fun PlantListScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
-    val context = LocalContext.current
+    val successMessage = uiState.successMessageRes?.let { stringResource(it) }
 
     LaunchedEffect(Unit) {
         viewModel.loadPlants()
     }
 
-    LaunchedEffect(uiState.successMessageRes) {
-        uiState.successMessageRes?.let { resId ->
-            snackbarHostState.showSnackbar(context.getString(resId))
+    LaunchedEffect(successMessage) {
+        if (successMessage != null) {
+            snackbarHostState.showSnackbar(successMessage)
             viewModel.consumeEvents()
         }
     }
@@ -83,6 +85,12 @@ fun PlantListScreen(
             TopAppBar(
                 title = { Text(text = stringResource(R.string.plants_title)) },
                 actions = {
+                    IconButton(onClick = { viewModel.loadPlants() }) {
+                        Icon(
+                            imageVector = Icons.Default.Refresh,
+                            contentDescription = stringResource(R.string.cd_refresh)
+                        )
+                    }
                     IconButton(onClick = onOpenProfile) {
                         Icon(
                             imageVector = Icons.Default.AccountCircle,
@@ -120,6 +128,7 @@ fun PlantListScreen(
                     vertical = dimensionResource(R.dimen.spacing_xs)
                 )
             )
+            InlineLoadingBar(isVisible = uiState.isLoading && uiState.plants.isNotEmpty())
 
             when {
                 uiState.isLoading && uiState.plants.isEmpty() -> {
