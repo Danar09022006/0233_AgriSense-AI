@@ -67,7 +67,6 @@ fun DiagnosisDetailScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
-    val isAdmin = remember { viewModel.isAdmin() }
     var showDeleteDialog by remember { mutableStateOf(false) }
 
     val successMessage = uiState.successMessageRes?.let { stringResource(it) }
@@ -92,7 +91,7 @@ fun DiagnosisDetailScreen(
 
     LaunchedEffect(uiState.isDiagnosisDeleted) {
         if (uiState.isDiagnosisDeleted) {
-            viewModel.consumeEvents()
+            viewModel.consumeDeletedEvent()
             onNavigateBack()
         }
     }
@@ -280,7 +279,7 @@ fun DiagnosisDetailScreen(
                     )
 
                     // Role-Based UI: Panel Validasi Khusus Admin / Pakar Agronomi (REQ-04 & REQ-13)
-                    if (isAdmin) {
+                    if (uiState.isAdmin) {
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(dimensionResource(R.dimen.radius_lg)),

@@ -16,6 +16,7 @@ data class DiagnosisUiState(
     val searchQuery: String = "",
     val activePlantIdFilter: String? = null,
     val verifyFilter: DiagnosisVerifyFilter = DiagnosisVerifyFilter.ALL,
+    val isAdmin: Boolean = false,
     val isLoading: Boolean = false,
     val isScanning: Boolean = false,
     val isSubmitting: Boolean = false,

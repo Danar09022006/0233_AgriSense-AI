@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -44,7 +45,9 @@ import com.example.agrisenseai.data.remote.dto.DiagnosisDto
 import com.example.agrisenseai.ui.components.AgriSearchBar
 import com.example.agrisenseai.ui.components.EmptyStateView
 import com.example.agrisenseai.ui.components.ErrorStateView
+import com.example.agrisenseai.ui.components.InlineLoadingBar
 import com.example.agrisenseai.ui.components.LoadingView
+import com.example.agrisenseai.ui.components.PlantFilterBanner
 import com.example.agrisenseai.ui.components.StatusBadge
 import com.example.agrisenseai.ui.theme.StatusPendingBg
 import com.example.agrisenseai.ui.theme.StatusPendingText
@@ -58,11 +61,12 @@ fun DiagnosisHistoryScreen(
     plantIdFilter: String?,
     viewModel: DiagnosisViewModel,
     onNavigateBack: () -> Unit,
-    onDiagnosisClick: (String) -> Unit
+    onDiagnosisClick: (String) -> Unit,
+    plantNameFilter: String? = null,
+    onClearPlantFilter: (() -> Unit)? = null
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
-    val isAdmin = remember { viewModel.isAdmin() }
 
     val successMessage = uiState.successMessageRes?.let { stringResource(it) }
 
@@ -81,11 +85,13 @@ fun DiagnosisHistoryScreen(
         topBar = {
             TopAppBar(
                 title = { Text(text = stringResource(R.string.diagnosis_history_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
+                actions = {
+                    IconButton(
+                        onClick = { viewModel.loadDiagnoses(plantId = uiState.activePlantIdFilter) }
+                    ) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.cd_back)
+                            imageVector = Icons.Default.Refresh,
+                            contentDescription = stringResource(R.string.cd_refresh)
                         )
                     }
                 }
@@ -107,6 +113,15 @@ fun DiagnosisHistoryScreen(
                     vertical = dimensionResource(R.dimen.spacing_xs)
                 )
             )
+            if (!plantNameFilter.isNullOrBlank() && uiState.activePlantIdFilter != null && onClearPlantFilter != null) {
+                PlantFilterBanner(
+                    plantName = plantNameFilter,
+                    onClearFilter = {
+                        viewModel.loadDiagnoses(plantId = null)
+                        onClearPlantFilter()
+                    }
+                )
+            }
 
             LazyRow(
                 contentPadding = PaddingValues(horizontal = dimensionResource(R.dimen.spacing_md)),
@@ -136,6 +151,7 @@ fun DiagnosisHistoryScreen(
             }
 
             Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_xs)))
+            InlineLoadingBar(isVisible = uiState.isLoading && uiState.diagnoses.isNotEmpty())
 
             when {
                 uiState.isLoading && uiState.diagnoses.isEmpty() -> {
@@ -165,7 +181,7 @@ fun DiagnosisHistoryScreen(
                         items(items = uiState.diagnoses, key = { it.id }) { item ->
                             DiagnosisHistoryCard(
                                 diagnosis = item,
-                                showOwnerName = isAdmin,
+                                showOwnerName = uiState.isAdmin,
                                 onClick = { onDiagnosisClick(item.id) }
                             )
                         }
