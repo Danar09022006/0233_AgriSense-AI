@@ -219,6 +219,11 @@ class ScheduleViewModel(
         }
     }
 
+    fun resetState() {
+        searchJob?.cancel()
+        _uiState.value = ScheduleUiState()
+    }
+
     companion object {
         private const val SEARCH_DEBOUNCE_MS = 300L
     }
