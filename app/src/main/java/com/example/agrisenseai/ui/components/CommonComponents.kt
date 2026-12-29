@@ -3,6 +3,7 @@ package com.example.agrisenseai.ui.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,6 +21,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -252,4 +254,56 @@ fun RoleBadge(
         contentColor = if (isAdmin) BadgeAdminText else StatusVerifiedText,
         modifier = modifier
     )
+}
+
+@Composable
+fun InlineLoadingBar(
+    isVisible: Boolean,
+    modifier: Modifier = Modifier
+) {
+    if (isVisible) {
+        LinearProgressIndicator(
+            modifier = modifier.fillMaxWidth(),
+            color = MaterialTheme.colorScheme.primary
+        )
+    }
+}
+
+@Composable
+fun PlantFilterBanner(
+    plantName: String,
+    onClearFilter: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(
+                horizontal = dimensionResource(R.dimen.spacing_md),
+                vertical = dimensionResource(R.dimen.spacing_xxs)
+            ),
+        color = MaterialTheme.colorScheme.primaryContainer,
+        shape = RoundedCornerShape(dimensionResource(R.dimen.radius_md))
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    horizontal = dimensionResource(R.dimen.spacing_sm),
+                    vertical = dimensionResource(R.dimen.spacing_xxs)
+                ),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = stringResource(R.string.label_filtered_by_plant, plantName),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.weight(1f)
+            )
+            TextButton(onClick = onClearFilter) {
+                Text(text = stringResource(R.string.btn_show_all))
+            }
+        }
+    }
 }

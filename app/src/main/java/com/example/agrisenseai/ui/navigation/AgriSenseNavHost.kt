@@ -1,28 +1,16 @@
 package com.example.agrisenseai.ui.navigation
 
-import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.CenterFocusStrong
-import androidx.compose.material.icons.filled.MenuBook
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
@@ -37,13 +25,22 @@ import com.example.agrisenseai.ui.auth.AuthViewModel
 import com.example.agrisenseai.ui.auth.LoginScreen
 import com.example.agrisenseai.ui.auth.RegisterScreen
 import com.example.agrisenseai.ui.auth.SplashScreen
+import com.example.agrisenseai.ui.catalog.CatalogDetailScreen
+import com.example.agrisenseai.ui.catalog.CatalogFormScreen
+import com.example.agrisenseai.ui.catalog.CatalogListScreen
+import com.example.agrisenseai.ui.catalog.CatalogViewModel
 import com.example.agrisenseai.ui.components.AgriBottomBar
-import com.example.agrisenseai.ui.components.EmptyStateView
+import com.example.agrisenseai.ui.diagnosis.DiagnosisDetailScreen
+import com.example.agrisenseai.ui.diagnosis.DiagnosisHistoryScreen
+import com.example.agrisenseai.ui.diagnosis.DiagnosisViewModel
+import com.example.agrisenseai.ui.diagnosis.ScanAiScreen
 import com.example.agrisenseai.ui.plants.PlantDetailScreen
 import com.example.agrisenseai.ui.plants.PlantFormScreen
 import com.example.agrisenseai.ui.plants.PlantListScreen
 import com.example.agrisenseai.ui.plants.PlantViewModel
 import com.example.agrisenseai.ui.profile.ProfileScreen
+import com.example.agrisenseai.ui.schedules.ScheduleListScreen
+import com.example.agrisenseai.ui.schedules.ScheduleViewModel
 
 @Composable
 fun AgriSenseNavHost(
@@ -53,6 +50,16 @@ fun AgriSenseNavHost(
 
     val authViewModel: AuthViewModel = viewModel(factory = appContainer.viewModelFactory)
     val plantViewModel: PlantViewModel = viewModel(factory = appContainer.viewModelFactory)
+    val diagnosisViewModel: DiagnosisViewModel = viewModel(factory = appContainer.viewModelFactory)
+    val scheduleViewModel: ScheduleViewModel = viewModel(factory = appContainer.viewModelFactory)
+    val catalogViewModel: CatalogViewModel = viewModel(factory = appContainer.viewModelFactory)
+
+    val resetAllFeatureStates: () -> Unit = {
+        plantViewModel.resetState()
+        diagnosisViewModel.resetState()
+        scheduleViewModel.resetState()
+        catalogViewModel.resetState()
+    }
 
     var loginBannerMessageRes by remember { mutableStateOf<Int?>(null) }
 
@@ -68,6 +75,7 @@ fun AgriSenseNavHost(
     // Tangani secara global jika Refresh Token habis / dicabut oleh server (REQ-03)
     LaunchedEffect(Unit) {
         appContainer.sessionManager.sessionExpiredEvent.collect {
+            resetAllFeatureStates()
             loginBannerMessageRes = R.string.error_session_expired
             navController.navigate(Screen.Login.route) {
                 popUpTo(0) { inclusive = true }
@@ -214,7 +222,7 @@ fun AgriSenseNavHost(
                 )
             }
 
-            // Tab 2: Scan Penyakit AI (akan diganti ScanAiScreen di Tahap 6)
+            // Tab 2: Scan Penyakit AI (CRUDS 2 — REQ-11)
             composable(
                 route = Screen.ScanAi.route,
                 arguments = listOf(
@@ -224,15 +232,26 @@ fun AgriSenseNavHost(
                         defaultValue = null
                     }
                 )
-            ) {
-                TabPlaceholderScreen(
-                    titleRes = R.string.scan_title,
-                    icon = Icons.Default.CenterFocusStrong,
-                    onOpenProfile = { navController.navigate(Screen.Profile.route) }
+            ) { backStackEntry ->
+                val preselectedPlantId = backStackEntry.arguments?.getString(Screen.ScanAi.ARG_PLANT_ID)
+                ScanAiScreen(
+                    preselectedPlantId = preselectedPlantId,
+                    plantViewModel = plantViewModel,
+                    diagnosisViewModel = diagnosisViewModel,
+                    localImageManager = appContainer.localImageManager,
+                    onScanSuccessNavigateDetail = { diagnosisId ->
+                        navController.navigate(Screen.DiagnosisDetail.createRoute(diagnosisId))
+                    },
+                    onOpenHistory = {
+                        navController.navigate(Screen.DiagnosisHistory.createRoute())
+                    },
+                    onOpenProfile = {
+                        navController.navigate(Screen.Profile.route)
+                    }
                 )
             }
 
-            // Rute Riwayat Diagnosa (sementara placeholder hingga Tahap 6)
+            // Riwayat Diagnosa AI (REQ-12, REQ-15)
             composable(
                 route = Screen.DiagnosisHistory.route,
                 arguments = listOf(
@@ -242,15 +261,34 @@ fun AgriSenseNavHost(
                         defaultValue = null
                     }
                 )
-            ) {
-                TabPlaceholderScreen(
-                    titleRes = R.string.diagnosis_history_title,
-                    icon = Icons.Default.CenterFocusStrong,
-                    onOpenProfile = { navController.navigate(Screen.Profile.route) }
+            ) { backStackEntry ->
+                val plantIdFilter = backStackEntry.arguments?.getString(Screen.DiagnosisHistory.ARG_PLANT_ID)
+                DiagnosisHistoryScreen(
+                    plantIdFilter = plantIdFilter,
+                    viewModel = diagnosisViewModel,
+                    onNavigateBack = { navController.popBackStack() },
+                    onDiagnosisClick = { diagnosisId ->
+                        navController.navigate(Screen.DiagnosisDetail.createRoute(diagnosisId))
+                    }
                 )
             }
 
-            // Tab 3: Jadwal Perawatan (akan diganti ScheduleListScreen di Tahap 7)
+            // Detail Diagnosa AI + Validasi Pakar Khusus Admin (REQ-13, REQ-14)
+            composable(
+                route = Screen.DiagnosisDetail.route,
+                arguments = listOf(
+                    navArgument(Screen.DiagnosisDetail.ARG_DIAGNOSIS_ID) { type = NavType.StringType }
+                )
+            ) { backStackEntry ->
+                val diagnosisId = backStackEntry.arguments?.getString(Screen.DiagnosisDetail.ARG_DIAGNOSIS_ID).orEmpty()
+                DiagnosisDetailScreen(
+                    diagnosisId = diagnosisId,
+                    viewModel = diagnosisViewModel,
+                    onNavigateBack = { navController.popBackStack() }
+                )
+            }
+
+            // Tab 3: Jadwal Perawatan Presisi (CRUDS 3 — REQ-16 s.d. REQ-20)
             composable(
                 route = Screen.Schedules.route,
                 arguments = listOf(
@@ -260,20 +298,98 @@ fun AgriSenseNavHost(
                         defaultValue = null
                     }
                 )
-            ) {
-                TabPlaceholderScreen(
-                    titleRes = R.string.schedules_title,
-                    icon = Icons.Default.CalendarMonth,
+            ) { backStackEntry ->
+                val plantIdFilter = backStackEntry.arguments?.getString(Screen.Schedules.ARG_PLANT_ID)
+                ScheduleListScreen(
+                    plantIdFilter = plantIdFilter,
+                    scheduleViewModel = scheduleViewModel,
+                    plantViewModel = plantViewModel,
+                    onNavigateBack = if (!plantIdFilter.isNullOrBlank()) {
+                        { navController.popBackStack() }
+                    } else {
+                        null
+                    },
                     onOpenProfile = { navController.navigate(Screen.Profile.route) }
                 )
             }
 
-            // Tab 4: Katalog Ensiklopedia Penyakit (akan diganti CatalogListScreen di Tahap 8)
+            // Tab 4: Katalog Ensiklopedia Hama & Penyakit (CRUDS 4 & 5 — REQ-21 s.d. REQ-25)
             composable(Screen.Catalog.route) {
-                TabPlaceholderScreen(
-                    titleRes = R.string.catalog_title,
-                    icon = Icons.Default.MenuBook,
-                    onOpenProfile = { navController.navigate(Screen.Profile.route) }
+                CatalogListScreen(
+                    viewModel = catalogViewModel,
+                    onCatalogClick = { catalogId ->
+                        navController.navigate(Screen.CatalogDetail.createRoute(catalogId))
+                    },
+                    onAddCatalogClick = {
+                        navController.navigate(Screen.CatalogForm.createRoute())
+                    },
+                ) {
+                    navController.navigate(Screen.Profile.route)
+                }
+            }
+
+            composable(
+                route = Screen.CatalogDetail.route,
+                arguments = listOf(
+                    navArgument(Screen.CatalogDetail.ARG_CATALOG_ID) { type = NavType.StringType }
+                )
+            ) { backStackEntry ->
+                val catalogId = backStackEntry.arguments?.getString(Screen.CatalogDetail.ARG_CATALOG_ID).orEmpty()
+                CatalogDetailScreen(
+                    catalogId = catalogId,
+                    viewModel = catalogViewModel,
+                    onNavigateBack = { navController.popBackStack() },
+                    onEditCatalog = { id ->
+                        navController.navigate(Screen.CatalogForm.createRoute(id))
+                    }
+                )
+            }
+
+            composable(
+                route = Screen.DiagnosisHistory.route,
+                arguments = listOf(
+                    navArgument(Screen.DiagnosisHistory.ARG_PLANT_ID) {
+                        type = NavType.StringType
+                        nullable = true
+                        defaultValue = null
+                    }
+                )
+            ) { backStackEntry ->
+                val plantIdFilter = backStackEntry.arguments?.getString(Screen.DiagnosisHistory.ARG_PLANT_ID)
+                val plantState by plantViewModel.uiState.collectAsState()
+                val plantNameFilter = remember(plantIdFilter, plantState.plants, plantState.selectedPlant) {
+                    plantIdFilter?.let { id ->
+                        plantState.selectedPlant?.takeIf { it.id == id }?.plantName
+                            ?: plantState.plants.firstOrNull { it.id == id }?.plantName
+                    }
+                }
+                DiagnosisHistoryScreen(
+                    plantIdFilter = plantIdFilter,
+                    plantNameFilter = plantNameFilter,
+                    viewModel = diagnosisViewModel,
+                    onClearPlantFilter = {},
+                    onNavigateBack = { navController.popBackStack() },
+                    onDiagnosisClick = { diagnosisId ->
+                        navController.navigate(Screen.DiagnosisDetail.createRoute(diagnosisId))
+                    }
+                )
+            }
+
+            composable(
+                route = Screen.CatalogForm.route,
+                arguments = listOf(
+                    navArgument(Screen.CatalogForm.ARG_CATALOG_ID) {
+                        type = NavType.StringType
+                        nullable = true
+                        defaultValue = null
+                    }
+                )
+            ) { backStackEntry ->
+                val catalogId = backStackEntry.arguments?.getString(Screen.CatalogForm.ARG_CATALOG_ID)
+                CatalogFormScreen(
+                    catalogId = catalogId,
+                    viewModel = catalogViewModel,
+                    onNavigateBack = { navController.popBackStack() }
                 )
             }
 
@@ -282,6 +398,7 @@ fun AgriSenseNavHost(
                     viewModel = authViewModel,
                     onNavigateBack = { navController.popBackStack() },
                     onLogoutSuccess = {
+                        resetAllFeatureStates()
                         navController.navigate(Screen.Login.route) {
                             popUpTo(0) { inclusive = true }
                             launchSingleTop = true
@@ -289,42 +406,6 @@ fun AgriSenseNavHost(
                     }
                 )
             }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun TabPlaceholderScreen(
-    @StringRes titleRes: Int,
-    icon: ImageVector,
-    onOpenProfile: () -> Unit
-) {
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(text = stringResource(id = titleRes)) },
-                actions = {
-                    IconButton(onClick = onOpenProfile) {
-                        Icon(
-                            imageVector = Icons.Default.AccountCircle,
-                            contentDescription = stringResource(R.string.cd_profile)
-                        )
-                    }
-                }
-            )
-        }
-    ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
-            EmptyStateView(
-                icon = icon,
-                title = stringResource(id = titleRes),
-                description = stringResource(R.string.app_tagline)
-            )
         }
     }
 }

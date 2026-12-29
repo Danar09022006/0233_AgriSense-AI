@@ -211,4 +211,9 @@
     <string name="msg_catalog_saved">Referensi penyakit berhasil ditambahkan.</string>
     <string name="msg_catalog_updated">Referensi penyakit berhasil diperbarui.</string>
     <string name="msg_catalog_deleted">Referensi penyakit berhasil dihapus.</string>
+
+    <!-- APP & UMUM -->
+    <string name="cd_refresh">Muat ulang data</string>
+    <string name="label_filtered_by_plant">Filter tanaman: %1$s</string>
+    <string name="btn_show_all">Tampilkan Semua</string>
 </resources>
