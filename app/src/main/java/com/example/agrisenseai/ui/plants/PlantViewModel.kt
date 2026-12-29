@@ -218,6 +218,18 @@ class PlantViewModel(
         }
     }
 
+    fun consumeFormSaved() {
+        _uiState.update { it.copy(isFormSaved = false) }
+    }
+
+    fun consumeDeletedEvent() {
+        _uiState.update { it.copy(isPlantDeleted = false) }
+    }
+
+    fun resetState() {
+        searchJob?.cancel()
+        _uiState.value = PlantUiState()
+    }
     companion object {
         private const val SEARCH_DEBOUNCE_MS = 300L
     }
