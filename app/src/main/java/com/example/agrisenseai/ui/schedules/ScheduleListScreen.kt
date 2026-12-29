@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
@@ -55,7 +56,9 @@ import com.example.agrisenseai.ui.components.AgriSearchBar
 import com.example.agrisenseai.ui.components.ConfirmDeleteDialog
 import com.example.agrisenseai.ui.components.EmptyStateView
 import com.example.agrisenseai.ui.components.ErrorStateView
+import com.example.agrisenseai.ui.components.InlineLoadingBar
 import com.example.agrisenseai.ui.components.LoadingView
+import com.example.agrisenseai.ui.components.PlantFilterBanner
 import com.example.agrisenseai.ui.components.StatusBadge
 import com.example.agrisenseai.ui.plants.PlantViewModel
 import com.example.agrisenseai.ui.theme.StatusPendingBg
@@ -176,6 +179,14 @@ fun ScheduleListScreen(
                     }
                 },
                 actions = {
+                    IconButton(
+                        onClick = { scheduleViewModel.loadSchedules(plantId = uiState.activePlantIdFilter) }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Refresh,
+                            contentDescription = stringResource(R.string.cd_refresh)
+                        )
+                    }
                     IconButton(onClick = onOpenProfile) {
                         Icon(
                             imageVector = Icons.Default.AccountCircle,
@@ -217,6 +228,12 @@ fun ScheduleListScreen(
                 )
             )
 
+            val filteredPlantName = remember(uiState.activePlantIdFilter, plantState.plants) {
+                uiState.activePlantIdFilter?.let { id ->
+                    plantState.plants.firstOrNull { it.id == id }?.plantName
+                }
+            }
+
             LazyRow(
                 contentPadding = PaddingValues(horizontal = dimensionResource(R.dimen.spacing_md)),
                 horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_xs))
@@ -235,9 +252,19 @@ fun ScheduleListScreen(
                         label = { Text(text = action) }
                     )
                 }
+
+                if (!filteredPlantName.isNullOrBlank()) {
+                    item {
+                        PlantFilterBanner(
+                            plantName = filteredPlantName,
+                            onClearFilter = { scheduleViewModel.loadSchedules(plantId = null) }
+                        )
+                    }
+                }
             }
 
             Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_xs)))
+            InlineLoadingBar(isVisible = uiState.isLoading && uiState.schedules.isNotEmpty())
 
             when {
                 uiState.isLoading && uiState.schedules.isEmpty() -> {
